@@ -1,0 +1,8 @@
+{
+  "buildPath": ":fof-engine-spec",
+  "projectPath": ":",
+  "moduleId": {
+    "groupId": "com.fof",
+    "moduleId": "fof-engine-spec"
+  }
+}

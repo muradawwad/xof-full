@@ -1,0 +1,16 @@
+-- Merging decision tree log ---
+manifest
+ADDED from /Users/muradawwad/Downloads/fof-full/fof-renderer-compose/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest1144771374866351612.xml:2:13-83
+INJECTED from /Users/muradawwad/Downloads/fof-full/fof-renderer-compose/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest1144771374866351612.xml:2:13-83
+	package
+		INJECTED from /Users/muradawwad/Downloads/fof-full/fof-renderer-compose/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest1144771374866351612.xml
+	xmlns:android
+		ADDED from /Users/muradawwad/Downloads/fof-full/fof-renderer-compose/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest1144771374866351612.xml:2:23-81
+uses-sdk
+INJECTED from /Users/muradawwad/Downloads/fof-full/fof-renderer-compose/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest1144771374866351612.xml reason: use-sdk injection requested
+INJECTED from /Users/muradawwad/Downloads/fof-full/fof-renderer-compose/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest1144771374866351612.xml
+INJECTED from /Users/muradawwad/Downloads/fof-full/fof-renderer-compose/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest1144771374866351612.xml
+	android:targetSdkVersion
+		INJECTED from /Users/muradawwad/Downloads/fof-full/fof-renderer-compose/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest1144771374866351612.xml
+	android:minSdkVersion
+		INJECTED from /Users/muradawwad/Downloads/fof-full/fof-renderer-compose/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest1144771374866351612.xml
