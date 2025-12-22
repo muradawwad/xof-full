@@ -13,6 +13,7 @@ import kotlinx.serialization.json.*
  *  - params.<key>
  *  - data.<sourceId>.<path...>
  *  - item.<path...>
+ *  - config.<section>.<path...>  (e.g., config.strings.keyName)
  *
  * Path supports: dots and [index] like meals[0].strMeal
  */
@@ -68,6 +69,13 @@ object BindingResolver {
             "item" -> {
                 val base = ctx.item ?: JsonNull
                 getByPath(base, rest ?: "")
+            }
+            "config" -> if (rest == null) JsonNull else {
+                val sub = rest.split('.', limit = 2)
+                val section = sub[0]
+                val path = sub.getOrNull(1) ?: ""
+                val base = ctx.config[section] ?: JsonNull
+                getByPath(base, path)
             }
             else -> null
         }

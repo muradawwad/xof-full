@@ -16,6 +16,7 @@ data class FeatureEnvelope(
 
 @Serializable
 data class FeatureSpec(
+    val config: FeatureConfig? = null,
     val routes: List<RouteSpec>,
     val screens: List<ScreenSpec>
 )
@@ -65,4 +66,28 @@ data class NodeSpec(
     val actions: Map<String, ActionSpec> = emptyMap(),
     val analytics: AnalyticsSpec? = null,
     val itemTemplate: NodeSpec? = null
+)
+
+@Serializable
+data class FeatureConfig(
+    val theme: FeatureTheme? = null,
+    val strings: Map<String, String> = emptyMap(),
+    val styles: Map<String, ComponentStyle> = emptyMap()
+)
+
+@Serializable
+data class FeatureTheme(
+    val primaryColor: String? = null,
+    val secondaryColor: String? = null,
+    val backgroundColor: String? = null,
+    val surfaceColor: String? = null
+)
+
+@Serializable
+data class ComponentStyle(
+    val fontSize: Int? = null,
+    val fontWeight: String? = null,
+    val color: String? = null,
+    val padding: Float? = null,
+    val elevation: Float? = null
 )

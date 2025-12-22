@@ -24,7 +24,8 @@ object DefaultRenderers {
     @Composable
     fun Column(node: NodeSpec, ctx: RenderContext) {
         ctx.onImpression(node)
-        Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        val spacing = ctx.config.defaultSpacing
+        Column(modifier = Modifier.fillMaxSize().padding(spacing.defaultPadding.dp)) {
             node.children.forEach { RenderNode(it, ctx) }
         }
     }
@@ -42,12 +43,17 @@ object DefaultRenderers {
         ctx.onImpression(node)
         val text = node.props["text"]?.let { BindingResolver.resolveJson(it, ctx.binding) }
         val str = (text as? JsonPrimitive)?.content ?: text?.toString() ?: ""
-        val style = when ((node.props["style"] as? JsonPrimitive)?.contentOrNull) {
-            "title" -> MaterialTheme.typography.titleLarge
-            "subtitle" -> MaterialTheme.typography.titleMedium
-            else -> MaterialTheme.typography.bodyLarge
-        }
-        Text(str, style = style, modifier = Modifier.padding(vertical = 6.dp))
+        
+        // Use config for style mapping, fallback to MaterialTheme
+        val styleName = (node.props["style"] as? JsonPrimitive)?.contentOrNull ?: "body"
+        val textStyle = ctx.config.styleMappings.textStyles[styleName] 
+            ?: when (styleName) {
+                "title" -> MaterialTheme.typography.titleLarge
+                "subtitle" -> MaterialTheme.typography.titleMedium
+                else -> MaterialTheme.typography.bodyLarge
+            }
+        
+        Text(str, style = textStyle, modifier = Modifier.padding(vertical = 6.dp))
     }
 
     @Composable
@@ -56,12 +62,17 @@ object DefaultRenderers {
         val labelEl = node.props["text"]?.let { BindingResolver.resolveJson(it, ctx.binding) }
         val label = (labelEl as? JsonPrimitive)?.content ?: "Button"
         val onTap = node.actions["onTap"]
+        val buttonStyle = ctx.config.componentStyles.buttonStyle
+        
         androidx.compose.material3.Button(
             onClick = {
                 ctx.onImpression(node)
                 onTap?.let { ctx.onAction(it, ctx.binding) }
             },
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
+            elevation = ButtonDefaults.buttonElevation(
+                defaultElevation = buttonStyle.defaultElevation.dp
+            ),
+            modifier = Modifier.fillMaxWidth().padding(vertical = buttonStyle.padding.dp)
         ) { Text(label) }
     }
 
@@ -69,7 +80,12 @@ object DefaultRenderers {
     fun TextField(node: NodeSpec, ctx: RenderContext) {
         ctx.onImpression(node)
         val key = (node.props["stateKey"] as? JsonPrimitive)?.contentOrNull ?: return
-        val placeholder = (node.props["placeholder"] as? JsonPrimitive)?.contentOrNull ?: ""
+        
+        // Resolve placeholder binding
+        val placeholderEl = node.props["placeholder"]?.let { BindingResolver.resolveJson(it, ctx.binding) }
+        val placeholder = (placeholderEl as? JsonPrimitive)?.content ?: placeholderEl?.toString() ?: ""
+        
+        val textFieldStyle = ctx.config.componentStyles.textFieldStyle
 
         var value by remember(ctx.binding.state, key) {
             val v = (ctx.binding.state[key] as? JsonPrimitive)?.contentOrNull ?: ""
@@ -87,7 +103,7 @@ object DefaultRenderers {
                 ctx.onAction(set, ctx.binding)
             },
             placeholder = { Text(placeholder) },
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
+            modifier = Modifier.fillMaxWidth().padding(vertical = textFieldStyle.padding.dp)
         )
     }
 
@@ -95,13 +111,15 @@ object DefaultRenderers {
     fun Card(node: NodeSpec, ctx: RenderContext) {
         ctx.onImpression(node)
         val onTap = node.actions["onTap"]
+        val cardStyle = ctx.config.componentStyles.cardStyle
+        
         Surface(
-            tonalElevation = 2.dp,
+            tonalElevation = cardStyle.defaultElevation.dp,
             shape = MaterialTheme.shapes.large,
-            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)
+            modifier = Modifier.fillMaxWidth().padding(vertical = cardStyle.padding.dp)
                 .clickable(enabled = onTap != null) { onTap?.let { ctx.onAction(it, ctx.binding) } }
         ) {
-            Column(Modifier.padding(12.dp)) {
+            Column(Modifier.padding(horizontal = cardStyle.padding.dp, vertical = cardStyle.padding.dp)) {
                 node.children.forEach { RenderNode(it, ctx) }
             }
         }
@@ -118,7 +136,7 @@ object DefaultRenderers {
         LazyColumn(modifier = Modifier.fillMaxWidth()) {
             itemsIndexed(arr) { _, item ->
                 if (template != null) {
-                    val subCtx = ctx.copy(binding = ctx.binding.copy(item = item))
+                    val subCtx = ctx.copy(binding = ctx.binding.copy(item = item, config = ctx.binding.config))
                     RenderNode(template, subCtx)
                 } else {
                     Text(item.toString(), modifier = Modifier.padding(12.dp))

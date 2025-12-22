@@ -21,5 +21,6 @@ data class BindingContext(
     val state: Map<String, JsonElement>,
     val params: Map<String, JsonElement>,
     val data: Map<String, JsonElement>,
-    val item: JsonElement? = null
+    val item: JsonElement? = null,
+    val config: Map<String, JsonElement> = emptyMap()
 )

@@ -44,6 +44,12 @@ class FeatureEngine(
     private val dataStore = mutableMapOf<String, JsonElement>()
     private val _snapshot = MutableStateFlow<EngineSnapshot?>(null)
     val snapshot: StateFlow<EngineSnapshot?> = _snapshot
+    
+    /**
+     * Get the feature configuration from the loaded envelope.
+     */
+    fun getFeatureConfig(): com.fof.engine.spec.FeatureConfig? = 
+        if (::envelope.isInitialized) envelope.payload.config else null
 
     suspend fun boot(envelopePath: String, initialRouteId: String) {
         val text = bytesStore.read(envelopePath).decodeToString()
@@ -125,7 +131,7 @@ class FeatureEngine(
         val sc = screen ?: currentScreen()
         val ds = sc.dataSources.firstOrNull { it.id == dsId } ?: return
 
-        val ctx = BindingContext(state = engineState.state.value, params = params, data = dataStore)
+        val ctx = createBindingContext(params)
         val resolved = BindingResolver.resolveStringOrJson(ds.path, ctx)
 
         when (ds.type) {
@@ -151,6 +157,60 @@ class FeatureEngine(
     }
 
     private fun currentParams(): Map<String, JsonElement> = _snapshot.value?.params ?: emptyMap()
+
+    private fun createBindingContext(params: Map<String, JsonElement> = currentParams()): BindingContext {
+        val configMap = mutableMapOf<String, JsonElement>()
+        
+        // Convert feature config to binding context format
+        envelope.payload.config?.let { featureConfig ->
+            // Add strings
+            featureConfig.strings.entries.forEach { (key, value) ->
+                if (configMap["strings"] == null) {
+                    configMap["strings"] = JsonObject(emptyMap())
+                }
+                val stringsObj = (configMap["strings"] as? JsonObject)?.toMutableMap() ?: mutableMapOf()
+                stringsObj[key] = JsonPrimitive(value)
+                configMap["strings"] = JsonObject(stringsObj)
+            }
+            
+            // Add theme (as JSON object)
+            featureConfig.theme?.let { theme ->
+                val themeMap = mutableMapOf<String, JsonElement>()
+                theme.primaryColor?.let { themeMap["primaryColor"] = JsonPrimitive(it) }
+                theme.secondaryColor?.let { themeMap["secondaryColor"] = JsonPrimitive(it) }
+                theme.backgroundColor?.let { themeMap["backgroundColor"] = JsonPrimitive(it) }
+                theme.surfaceColor?.let { themeMap["surfaceColor"] = JsonPrimitive(it) }
+                if (themeMap.isNotEmpty()) {
+                    configMap["theme"] = JsonObject(themeMap)
+                }
+            }
+            
+            // Add styles (as JSON object)
+            featureConfig.styles.entries.forEach { (styleName, style) ->
+                if (configMap["styles"] == null) {
+                    configMap["styles"] = JsonObject(emptyMap())
+                }
+                val stylesObj = (configMap["styles"] as? JsonObject)?.toMutableMap() ?: mutableMapOf()
+                val styleMap = mutableMapOf<String, JsonElement>()
+                style.fontSize?.let { styleMap["fontSize"] = JsonPrimitive(it) }
+                style.fontWeight?.let { styleMap["fontWeight"] = JsonPrimitive(it) }
+                style.color?.let { styleMap["color"] = JsonPrimitive(it) }
+                style.padding?.let { styleMap["padding"] = JsonPrimitive(it) }
+                style.elevation?.let { styleMap["elevation"] = JsonPrimitive(it) }
+                if (styleMap.isNotEmpty()) {
+                    stylesObj[styleName] = JsonObject(styleMap)
+                }
+                configMap["styles"] = JsonObject(stylesObj)
+            }
+        }
+        
+        return BindingContext(
+            state = engineState.state.value,
+            params = params,
+            data = dataStore,
+            config = configMap
+        )
+    }
 
     private fun publish(routeId: String = nav.current().routeId, screen: ScreenSpec = currentScreen(), params: Map<String, JsonElement> = currentParams()) {
         _snapshot.value = EngineSnapshot(
