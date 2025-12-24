@@ -23,7 +23,7 @@ kotlin {
                 implementation(compose.material3)
                 implementation(compose.ui)
                 implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
-                implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
+                implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
                 implementation("com.fof:fof-engine-spec:0.1.0")
                 implementation("com.fof:fof-engine-runtime:0.1.0")
                 implementation("com.fof:fof-engine-analytics:0.1.0")

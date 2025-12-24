@@ -5,7 +5,10 @@ package com.fof.engine.spec
  * Intended for checksums and spec integrity verification.
  */
 object Sha256 {
-    fun hex(data: ByteArray): String = digest(data).joinToString("") { "%02x".format(it) }
+    fun hex(data: ByteArray): String = digest(data).joinToString("") { 
+        val hex = it.toUByte().toString(16)
+        if (hex.length == 1) "0$hex" else hex
+    }
 
     fun digest(message: ByteArray): ByteArray {
         val h = intArrayOf(

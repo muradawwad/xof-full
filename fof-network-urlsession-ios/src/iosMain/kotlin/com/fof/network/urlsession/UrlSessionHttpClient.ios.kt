@@ -4,12 +4,14 @@ import com.fof.network.*
 import kotlinx.cinterop.*
 import kotlinx.coroutines.suspendCancellableCoroutine
 import platform.Foundation.*
+import platform.posix.memcpy
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 actual class UrlSessionHttpClient actual constructor() : HttpClient {
 
-    override suspend fun execute(request: HttpRequest, config: NetworkConfig): HttpResponse {
+    @OptIn(ExperimentalForeignApi::class)
+    actual override suspend fun execute(request: HttpRequest, config: NetworkConfig): HttpResponse {
         requireAllowedHost(request.url, config)
 
         if (request.method != HttpMethod.GET) {
@@ -26,7 +28,9 @@ actual class UrlSessionHttpClient actual constructor() : HttpClient {
         return suspendCancellableCoroutine { cont ->
             val task = NSURLSession.sharedSession.dataTaskWithRequest(nsReq) { data, response, error ->
                 if (error != null) {
-                    cont.resumeWithException(NetworkException.Transport("Network error", error.asThrowable()))
+                    val nsError = error as? NSError
+                    val errorMessage = nsError?.localizedDescription ?: "Unknown network error"
+                    cont.resumeWithException(NetworkException.Transport(errorMessage, Throwable(errorMessage)))
                     return@dataTaskWithRequest
                 }
 
@@ -48,8 +52,7 @@ actual class UrlSessionHttpClient actual constructor() : HttpClient {
     }
 }
 
-private fun NSError.asThrowable(): Throwable = Throwable(localizedDescription)
-
+@OptIn(ExperimentalForeignApi::class)
 private fun NSData.toByteArray(): ByteArray {
     val size = length.toInt()
     if (size <= 0) return ByteArray(0)

@@ -2,6 +2,7 @@ package com.fof.network.urlsession
 
 import com.fof.network.*
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.cinterop.*
 import platform.Foundation.*
 import platform.darwin.NSObject
 import kotlin.coroutines.resume
@@ -11,15 +12,14 @@ import kotlin.coroutines.resumeWithException
  * iOS-only adapter implementing `com.fof.network.HttpClient` using NSURLSession.
  */
 class UrlSessionHttpClientAdapter(
-    private val config: NetworkConfig,
     private val session: NSURLSession = NSURLSession.sharedSession,
 ) : com.fof.network.HttpClient {
 
-    override suspend fun execute(request: HttpRequest): HttpResponse {
+    override suspend fun execute(request: HttpRequest, config: NetworkConfig): HttpResponse {
         try {
             requireAllowedHost(request.url, config)
 
-            val nsUrl = NSURL(string = request.url) ?: throw NetworkError.InvalidUrl(request.url)
+            val nsUrl = NSURL(string = request.url) ?: throw NetworkException.Transport("Invalid URL: ${request.url}")
             val req = NSMutableURLRequest.requestWithURL(nsUrl)
             req.HTTPMethod = when (request.method) {
                 HttpMethod.GET -> "GET"
@@ -41,8 +41,8 @@ class UrlSessionHttpClientAdapter(
             val bytes = data?.toByteArray() ?: ByteArray(0)
 
             if (status !in 200..299) {
-                val preview = bytes.decodeToString().take(512)
-                throw NetworkError.HttpStatus(status, preview)
+                val preview = bytes.decodeToString().take(512).ifBlank { null }
+                throw NetworkException.HttpFailure(statusCode = status, url = request.url, bodyPreview = preview)
             }
 
             val headers = (http?.allHeaderFields as? Map<*, *>)
@@ -55,8 +55,10 @@ class UrlSessionHttpClientAdapter(
                 ?: emptyMap()
 
             return HttpResponse(statusCode = status, headers = headers, body = bytes)
+        } catch (e: NetworkException) {
+            throw e
         } catch (t: Throwable) {
-            throw mapThrowable(t)
+            throw NetworkException.Transport("Network error: ${t.message}", t)
         }
     }
 
@@ -64,7 +66,9 @@ class UrlSessionHttpClientAdapter(
         return suspendCancellableCoroutine { cont ->
             val task = session.dataTaskWithRequest(req) { data, response, error ->
                 if (error != null) {
-                    cont.resumeWithException(error)
+                    val nsError = error as? NSError
+                    val errorMessage = nsError?.localizedDescription ?: "Unknown network error"
+                    cont.resumeWithException(NetworkException.Transport(errorMessage, Throwable(errorMessage)))
                 } else {
                     cont.resume(data to response)
                 }
@@ -77,20 +81,25 @@ class UrlSessionHttpClientAdapter(
 
 object UrlSessionClientFactory {
     fun create(config: NetworkConfig): com.fof.network.HttpClient {
-        return UrlSessionHttpClientAdapter(config)
+        return UrlSessionHttpClientAdapter()
     }
 }
 
+@OptIn(ExperimentalForeignApi::class)
 private fun ByteArray.toNSData(): NSData {
-    return NSData.create(bytes = this, length = this.size.toULong())
+    return usePinned { pinned ->
+        NSData.create(bytes = pinned.addressOf(0), length = this.size.toULong())
+    }
 }
 
+@OptIn(ExperimentalForeignApi::class)
 private fun NSData.toByteArray(): ByteArray {
     val length = this.length.toInt()
+    if (length <= 0) return ByteArray(0)
+    
     val byteArray = ByteArray(length)
-    memScoped {
-        val ptr = byteArray.refTo(0)
-        this@toByteArray.getBytes(ptr, length.toULong())
+    byteArray.usePinned { pinned ->
+        this@toByteArray.getBytes(pinned.addressOf(0), length = this@toByteArray.length)
     }
     return byteArray
 }
