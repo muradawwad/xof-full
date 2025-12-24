@@ -1,8 +1,0 @@
-{
-  "buildPath": ":fof-network-api",
-  "projectPath": ":",
-  "moduleId": {
-    "groupId": "com.fof",
-    "moduleId": "fof-network-api"
-  }
-}
