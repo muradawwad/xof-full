@@ -1,0 +1,3 @@
+[submodule "fof-demo-app"]
+	path = fof-demo-app
+	url = https://github.com/muradawwad/fof-demo-app.git
