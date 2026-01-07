@@ -113,6 +113,6 @@ package-lock.json
 **/build/kotlinTransformedMetadataLibraries/
 
 # Keep important files
-!fof-demo-app/composeApp/iosApp/FoFDemoApp.xcworkspace
-!fof-demo-app/composeApp/iosApp/FoFDemoApp/FoFDemoApp.xcodeproj
+!xof-demo-app/composeApp/iosApp/XoFDemoApp.xcworkspace
+!xof-demo-app/composeApp/iosApp/XoFDemoApp/XoFDemoApp.xcodeproj
 

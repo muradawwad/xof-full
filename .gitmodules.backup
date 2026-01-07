@@ -1,0 +1,3 @@
+[submodule "xof-demo-app"]
+	path = xof-demo-app
+	url = https://github.com/muradawwad/xof-demo-app.git

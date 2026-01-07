@@ -1,3 +1,51 @@
-[submodule "fof-demo-app"]
-	path = fof-demo-app
-	url = https://github.com/muradawwad/fof-demo-app.git
+[submodule "xof-demo-app"]
+	path = xof-demo-app
+	url = https://github.com/muradawwad/xof-demo-app.git
+
+[submodule "xof-engine-analytics"]
+	path = xof-engine-analytics
+	url = https://github.com/muradawwad/xof-engine-analytics.git
+
+[submodule "xof-engine-core"]
+	path = xof-engine-core
+	url = https://github.com/muradawwad/xof-engine-core.git
+
+[submodule "xof-engine-data"]
+	path = xof-engine-data
+	url = https://github.com/muradawwad/xof-engine-data.git
+
+[submodule "xof-engine-navigation"]
+	path = xof-engine-navigation
+	url = https://github.com/muradawwad/xof-engine-navigation.git
+
+[submodule "xof-engine-runtime"]
+	path = xof-engine-runtime
+	url = https://github.com/muradawwad/xof-engine-runtime.git
+
+[submodule "xof-engine-spec"]
+	path = xof-engine-spec
+	url = https://github.com/muradawwad/xof-engine-spec.git
+
+[submodule "xof-network-api"]
+	path = xof-network-api
+	url = https://github.com/muradawwad/xof-network-api.git
+
+[submodule "xof-network-ktor"]
+	path = xof-network-ktor
+	url = https://github.com/muradawwad/xof-network-ktor.git
+
+[submodule "xof-network-retrofit-android"]
+	path = xof-network-retrofit-android
+	url = https://github.com/muradawwad/xof-network-retrofit-android.git
+
+[submodule "xof-network-urlsession-ios"]
+	path = xof-network-urlsession-ios
+	url = https://github.com/muradawwad/xof-network-urlsession-ios.git
+
+[submodule "xof-renderer-compose"]
+	path = xof-renderer-compose
+	url = https://github.com/muradawwad/xof-renderer-compose.git
+
+[submodule "xof-publisher"]
+	path = xof-publisher
+	url = https://github.com/muradawwad/xof-publisher.git

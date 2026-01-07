@@ -1,6 +1,6 @@
 # Cloning Instructions
 
-This repository contains multiple projects, including `fof-demo-app` as a git submodule.
+This repository contains multiple projects, including `xof-demo-app` as a git submodule.
 
 ## Quick Start
 
@@ -8,10 +8,10 @@ This repository contains multiple projects, including `fof-demo-app` as a git su
 
 ```bash
 # Clone the repository with all submodules
-git clone --recursive https://github.com/muradawwad/fof-full.git
+git clone --recursive https://github.com/muradawwad/xof-full.git
 
 # Or if you already cloned without --recursive:
-cd fof-full
+cd xof-full
 git submodule update --init --recursive
 ```
 
@@ -20,11 +20,11 @@ git submodule update --init --recursive
 If you only need specific projects, you can clone them separately:
 
 ```bash
-# Clone fof-demo-app only
-git clone https://github.com/muradawwad/fof-demo-app.git
+# Clone xof-demo-app only
+git clone https://github.com/muradawwad/xof-demo-app.git
 
 # Clone any engine project
-git clone https://github.com/muradawwad/fof-engine-core.git
+git clone https://github.com/muradawwad/xof-engine-core.git
 # etc.
 ```
 
@@ -37,14 +37,14 @@ git clone https://github.com/muradawwad/fof-engine-core.git
 git submodule update --remote
 
 # Or update a specific submodule
-git submodule update --remote fof-demo-app
+git submodule update --remote xof-demo-app
 ```
 
 ### Making changes to a submodule
 
 1. Navigate into the submodule directory:
    ```bash
-   cd fof-demo-app
+   cd xof-demo-app
    ```
 
 2. Make your changes and commit them:
@@ -57,25 +57,25 @@ git submodule update --remote fof-demo-app
 3. Go back to the parent repository and update the submodule reference:
    ```bash
    cd ..
-   git add fof-demo-app
-   git commit -m "Update fof-demo-app submodule"
+   git add xof-demo-app
+   git commit -m "Update xof-demo-app submodule"
    git push
    ```
 
 ### Cloning on a new machine
 
-When you clone `fof-full` on a new machine, remember to initialize submodules:
+When you clone `xof-full` on a new machine, remember to initialize submodules:
 
 ```bash
-git clone https://github.com/muradawwad/fof-full.git
-cd fof-full
+git clone https://github.com/muradawwad/xof-full.git
+cd xof-full
 git submodule update --init --recursive
 ```
 
 ## Project Structure
 
-- `fof-demo-app/` - Demo application (git submodule)
-- `fof-engine-*/` - Engine modules (standalone projects)
-- `fof-renderer-compose/` - Compose renderer (standalone project)
-- `fof-network-*/` - Network modules (standalone projects)
+- `xof-demo-app/` - Demo application (git submodule)
+- `xof-engine-*/` - Engine modules (standalone projects)
+- `xof-renderer-compose/` - Compose renderer (standalone project)
+- `xof-network-*/` - Network modules (standalone projects)
 

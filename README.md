@@ -1,23 +1,23 @@
-# FoF Full Demo Workspace
+# XoF Full Demo Workspace
 
 This zip contains the **full demo workspace** (all modules + a Compose Multiplatform demo app) laid out side-by-side for **Gradle composite builds**.
 
 ## What's inside
-- `fof-demo-app/` — Compose Multiplatform demo app (Android + iOS framework target)
-- Engine modules: `fof-engine-spec`, `fof-engine-runtime`, `fof-engine-navigation`, `fof-engine-analytics`, `fof-engine-data`, `fof-engine-core`
-- Renderer: `fof-renderer-compose`
+- `xof-demo-app/` — Compose Multiplatform demo app (Android + iOS framework target)
+- Engine modules: `xof-engine-spec`, `xof-engine-runtime`, `xof-engine-navigation`, `xof-engine-analytics`, `xof-engine-data`, `xof-engine-core`
+- Renderer: `xof-renderer-compose`
 - Pluggable networking:
-  - `fof-network-api` (shared contract)
-  - `fof-network-ktor` (KMP implementation)
-  - `fof-network-retrofit-android` (Android-only implementation)
-  - `fof-network-urlsession-ios` (iOS-only implementation)
-- `fof-publisher/` — helper scripts to publish modules to `mavenLocal()` (optional)
+  - `xof-network-api` (shared contract)
+  - `xof-network-ktor` (KMP implementation)
+  - `xof-network-retrofit-android` (Android-only implementation)
+  - `xof-network-urlsession-ios` (iOS-only implementation)
+- `xof-publisher/` — helper scripts to publish modules to `mavenLocal()` (optional)
 
 ## Open in Android Studio
 1) Unzip so the folder structure remains the same.
-2) Open **`fof-demo-app/`** as the project.
+2) Open **`xof-demo-app/`** as the project.
 
-`fof-demo-app/settings.gradle.kts` automatically `includeBuild(...)`s sibling modules if they exist.
+`xof-demo-app/settings.gradle.kts` automatically `includeBuild(...)`s sibling modules if they exist.
 
 ## Android SDK path (common composite-build issue)
 If you see:
@@ -26,21 +26,21 @@ If you see:
 
 Fix it by either:
 - Setting `ANDROID_HOME` (recommended), or
-- Creating `local.properties` in **each** included build (and `fof-demo-app/`) with:
+- Creating `local.properties` in **each** included build (and `xof-demo-app/`) with:
 
 ```properties
 sdk.dir=/Users/<you>/Library/Android/sdk
 ```
 
 ## Build Android
-From `fof-demo-app/`:
+From `xof-demo-app/`:
 
 ```bash
 ./gradlew :composeApp:assembleDebug
 ```
 
 ## iOS (framework build)
-From `fof-demo-app/` on macOS:
+From `xof-demo-app/` on macOS:
 
 ```bash
 ./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64
